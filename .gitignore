@@ -7,6 +7,7 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.pyo
+*.pyc
 
 # Native Extensions (compiled modules)
 *.pyd
@@ -24,6 +25,7 @@ ENV/
 # Django
 db.sqlite3
 db.sqlite3-journal
+*.sqlite3
 staticfiles/
 media/
 
@@ -180,8 +182,7 @@ desktop.ini
 *.pkl
 
 # =====================================================
-# Optional: Migrations ignorieren
-# (meist NICHT empfohlen)
+# Migrations
 # =====================================================
 
 */migrations/*
@@ -189,14 +190,8 @@ desktop.ini
 **/migrations/__pycache__/
 !*/migrations/__init__.py
 
+# =====================================================
+# Personal custom files (user-created, local only)
+# =====================================================
 
-
-
-
-
-
-# # Python
-# *.sqlite3
-# *.pot
-# *.pyc
-
+scratchpad.txt
