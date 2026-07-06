@@ -1,14 +1,13 @@
 from django.utils import timezone
 from django.db import models
-from django.contrib.auth.models import User
 
 from auth_app.models import UserProfile
 
 
 class Board(models.Model):
-    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name="boards")
+    owner = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name="owner_boards")
     title = models.CharField(max_length=200)
-    members = models.ManyToManyField(UserProfile, related_name="boards")
+    members = models.ManyToManyField(UserProfile, related_name="members_boards")
 
 
 class Task(models.Model):
