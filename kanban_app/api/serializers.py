@@ -4,6 +4,10 @@ from kanban_app.models import Board, Task, Comment
 from auth_app.models import UserProfile
 
 
+class EmailCheckSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+
 class UserProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = UserProfile
@@ -27,12 +31,12 @@ class BoardSerializer(serializers.ModelSerializer):
         fields = ["id", "title", "members", "member_count", "ticket_count", "tasks_to_do_count", "tasks_high_prio_count", "owner_id"]
         read_only_fields = ["owner"]
 
-    def validate_members(self, obj):
+    def validate_members(self, members):
         owner = UserProfile.objects.get(email = self.context["request"].user.username)
 
-        if owner in obj:
+        if owner in members:
             raise serializers.ValidationError("You may not add yourself to the members.")
-        return obj
+        return members
 
     def get_member_count(self, obj):
         return obj.members.count()
@@ -80,6 +84,27 @@ class BoardDetailPatchSerializer(BoardSerializer, serializers.ModelSerializer):
         fields = ["id", "title", "members", "members_data", "owner", "owner_data"]
 
 
-class EmailCheckSerializer(serializers.Serializer):
-    email = serializers.EmailField()
+class TaskListSerializer(serializers.ModelSerializer):
+    assignee = UserProfileSerializer(read_only = True)
+    reviewer = UserProfileSerializer(read_only = True)
 
+    assignee_id = serializers.PrimaryKeyRelatedField(
+        queryset = UserProfile.objects.all(),
+        write_only = True,
+        source = "assignee"
+    )
+
+    reviewer_id = serializers.PrimaryKeyRelatedField(
+        queryset = UserProfile.objects.all(),
+        write_only = True,
+        source = "reviewer"
+    )
+
+    comments_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Task
+        fields = ["id", "board", "title", "description", "status", "priority", "assignee_id", "assignee", "reviewer_id", "reviewer", "due_date", "comments_count"]
+    
+    def get_comments_count(self, obj):
+        return obj.comments.count()

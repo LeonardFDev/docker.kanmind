@@ -1,12 +1,13 @@
 from rest_framework import generics
-from rest_framework.exceptions import ValidationError
-from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.exceptions import ValidationError
 # from rest_framework.permissions import IsAuthenticatedOrReadOnly, IsAuthenticated
 
 from kanban_app.models import Board, Task, Comment
 from .serializers import BoardSerializer, BoardDetailSerializer,\
-BoardDetailPatchSerializer, UserProfileSerializer, EmailCheckSerializer
+BoardDetailPatchSerializer, UserProfileSerializer, EmailCheckSerializer,\
+TaskListSerializer
 from auth_app.models import UserProfile
 # from .permissions import 
 
@@ -49,3 +50,27 @@ class EmailCheckView(APIView):
     def if_owner_of_email(self, email, owner):
         if email == owner:
             raise ValidationError({"email": "Why do you check your own email? It doesn't need that."})
+
+
+class TaskCreateView(generics.CreateAPIView):
+    queryset = Task.objects.all()
+    serializer_class = TaskListSerializer
+
+    # def perform_create(self, serializer): <- noch nicht sicher, wie genua ich das mit der id mache
+    #     serializer.save(board=Board.objects.get(id = 2)) <- noch nicht sicher, wie genua ich das mit der id mache
+
+
+class TaskAssignedView(generics.ListAPIView):
+    serializer_class = TaskListSerializer
+
+    def get_queryset(self):
+        user = UserProfile.objects.get(email = self.request.user.username)
+        return Task.objects.filter(assignee = user)
+
+
+class TaskReviewingView(generics.ListAPIView):
+    serializer_class = TaskListSerializer
+
+    def get_queryset(self):
+        user = UserProfile.objects.get(email = self.request.user.username)
+        return Task.objects.filter(reviewer = user)

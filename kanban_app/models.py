@@ -1,5 +1,7 @@
 from django.utils import timezone
 from django.db import models
+from django.db.models.signals import pre_delete
+from django.dispatch import receiver
 
 from auth_app.models import UserProfile
 
@@ -29,11 +31,25 @@ class Task(models.Model):
     description = models.TextField(blank=True, default="No description")
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="to-do")
     priority = models.CharField(max_length=20, choices=PRIORITY_CHOICES, default="medium")
+    assignee = models.ForeignKey(UserProfile, on_delete=models.SET_NULL, null=True, related_name="assignee_tasks")
+    reviewer = models.ForeignKey(UserProfile, on_delete=models.SET_NULL, null=True, related_name="reviewer_tasks")
     due_date = models.DateField()
 
 
 class Comment(models.Model):
-    author = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name="Comments")
+    task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name="comments")
+    author = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name="comments")
     created_at = models.DateTimeField(default=timezone.now)
     content = models.TextField()
 
+
+@receiver(pre_delete, sender=UserProfile)
+def before_delete(sender, instance, **kwargs):
+
+    for task in Task.objects.filter(assignee=instance):
+        task.assignee_id = task.board.owner_id
+        task.save(update_fields=["assignee"])
+    
+    for task in Task.objects.filter(reviewer=instance):
+        task.reviewer_id = task.board.owner_id
+        task.save(update_fields=["reviewer"])
