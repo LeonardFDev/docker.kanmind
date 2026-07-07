@@ -11,14 +11,14 @@ from auth_app.models import UserProfile
 # from .permissions import 
 
 
-class BoardList(generics.ListCreateAPIView):
+class BoardListView(generics.ListCreateAPIView):
     queryset = Board.objects.all()
     serializer_class = BoardSerializer
     
     def perform_create(self, serializer):
         serializer.save(owner=UserProfile.objects.get(email = self.request.user.username))
 
-class BoardDetail(generics.RetrieveUpdateDestroyAPIView):
+class BoardDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Board.objects.all()
 
     def get_serializer_class(self):
@@ -26,7 +26,7 @@ class BoardDetail(generics.RetrieveUpdateDestroyAPIView):
             return BoardDetailPatchSerializer
         return BoardDetailSerializer
 
-class EmailCheck(APIView):
+class EmailCheckView(APIView):
     def get(self, request):
         serializer = EmailCheckSerializer(data=request.query_params)
         serializer.is_valid(raise_exception=True)
