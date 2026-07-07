@@ -42,5 +42,5 @@ class LoginView(ObtainAuthToken):
             "token": token.key,
             "fullname": user_profile.fullname,
             "email": user_profile.email,
-            "user_id": user_profile.user_id.pk,
+            "user": user_profile.user.pk,
         })

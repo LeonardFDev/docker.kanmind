@@ -36,7 +36,7 @@ class UserSerializer(serializers.ModelSerializer):
         token = Token.objects.create(user=user)
 
         UserProfile.objects.create(
-            user_id = user,
+            user = user,
             fullname = validated_data["fullname"],
             email = validated_data["email"],
         )
@@ -45,7 +45,7 @@ class UserSerializer(serializers.ModelSerializer):
             "token": token.key,
             "fullname": validated_data["fullname"],
             "email": validated_data["email"],
-            "user_id": user.pk
+            "user": user.pk
         }
 
         return data
