@@ -113,3 +113,15 @@ class TaskDetailSerializer(TaskListSerializer, serializers.ModelSerializer):
     class Meta:
         model = Task
         fields = ["id", "title", "description", "status", "priority", "assignee_id", "assignee", "reviewer_id", "reviewer", "due_date"]
+
+
+class CommentListSerializer(serializers.ModelSerializer):
+    author = serializers.SlugRelatedField(
+        read_only=True,
+        slug_field="fullname"
+    )
+
+    class Meta:
+        model = Comment
+        fields = ["id", "created_at", "author", "content"]
+        read_only_fields = ["id", "created_at", "author"]

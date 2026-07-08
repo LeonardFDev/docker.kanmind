@@ -8,7 +8,7 @@ from rest_framework.exceptions import ValidationError
 from kanban_app.models import Board, Task, Comment
 from .serializers import BoardSerializer, BoardDetailSerializer,\
 BoardDetailPatchSerializer, UserProfileSerializer, EmailCheckSerializer,\
-TaskListSerializer, TaskDetailSerializer
+TaskListSerializer, TaskDetailSerializer, CommentListSerializer
 from auth_app.models import UserProfile
 # from .permissions import 
 
@@ -18,7 +18,10 @@ class BoardListView(generics.ListCreateAPIView):
     serializer_class = BoardSerializer
     
     def perform_create(self, serializer):
-        serializer.save(owner=UserProfile.objects.get(email = self.request.user.username))
+        email = self.request.user.username
+        owner = UserProfile.objects.get(email = email)
+
+        serializer.save(owner = owner)
 
 class BoardDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Board.objects.all()
@@ -66,7 +69,9 @@ class TaskAssignedView(generics.ListAPIView):
     serializer_class = TaskListSerializer
 
     def get_queryset(self):
-        user = UserProfile.objects.get(email = self.request.user.username)
+        email = self.request.user.username
+        user = UserProfile.objects.get(email = email)
+
         return Task.objects.filter(assignee = user)
 
 
@@ -74,7 +79,9 @@ class TaskReviewingView(generics.ListAPIView):
     serializer_class = TaskListSerializer
 
     def get_queryset(self):
-        user = UserProfile.objects.get(email = self.request.user.username)
+        email = self.request.user.username
+        user = UserProfile.objects.get(email = email)
+
         return Task.objects.filter(reviewer = user)
 
 
@@ -83,3 +90,26 @@ class TaskDetailView(generics.UpdateAPIView, generics.DestroyAPIView):
     serializer_class = TaskDetailSerializer
 
     http_method_names = ["patch", "delete"]
+
+
+class CommentOfTasktListView(generics.ListCreateAPIView):
+    serializer_class = CommentListSerializer
+
+    def get_queryset(self):
+        task_id = self.kwargs.get("task_id")
+        task = Task.objects.get(id = task_id)
+
+        return task.comments.all()
+    
+    def perform_create(self, serializer):
+        task_id = self.kwargs.get("task_id")
+        task = Task.objects.get(id = task_id)
+
+        email = self.request.user.username
+        author=UserProfile.objects.get(email = email)
+
+        serializer.save(task = task, author = author)
+
+class CommentOfTasktDetailView(generics.DestroyAPIView):
+    queryset = Comment.objects.all()
+

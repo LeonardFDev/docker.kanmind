@@ -1,6 +1,7 @@
 from django.urls import path
 from .views import BoardListView, BoardDetailView, EmailCheckView,\
-    TaskCreateView, TaskAssignedView, TaskReviewingView, TaskDetailView
+    TaskCreateView, TaskAssignedView, TaskReviewingView, TaskDetailView,\
+    CommentOfTasktListView, CommentOfTasktDetailView
 
 urlpatterns = [
     path("boards/", BoardListView.as_view(), name = "board-list"),
@@ -11,6 +12,6 @@ urlpatterns = [
     path("tasks/reviewing/", TaskReviewingView.as_view(), name = "tasks-reviewing-list"),
     path("tasks/", TaskCreateView.as_view(), name = "task-list"),
     path("tasks/<int:pk>/", TaskDetailView.as_view(), name = "task-detail"),
-    # path("tasks/<int:task_id>/comments/", .as_view(), name = "task-comment-list"),
-    # path("tasks/<int:task_id>/comments/<int:pk>/", .as_view(), name = "task-comment-detail"),
+    path("tasks/<int:task_id>/comments/", CommentOfTasktListView.as_view(), name = "task-comment-list"),
+    path("tasks/<int:task_id>/comments/<int:pk>/", CommentOfTasktDetailView.as_view(), name = "task-comment-detail"),
 ]
