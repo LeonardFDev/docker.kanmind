@@ -4,10 +4,11 @@ from rest_framework.response import Response
 from rest_framework.exceptions import ValidationError
 # from rest_framework.permissions import IsAuthenticatedOrReadOnly, IsAuthenticated
 
+
 from kanban_app.models import Board, Task, Comment
 from .serializers import BoardSerializer, BoardDetailSerializer,\
 BoardDetailPatchSerializer, UserProfileSerializer, EmailCheckSerializer,\
-TaskListSerializer
+TaskListSerializer, TaskDetailSerializer
 from auth_app.models import UserProfile
 # from .permissions import 
 
@@ -21,6 +22,7 @@ class BoardListView(generics.ListCreateAPIView):
 
 class BoardDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Board.objects.all()
+    http_method_names = ["get", "patch", "delete"]
 
     def get_serializer_class(self):
         if self.request.method == "PATCH":
@@ -74,3 +76,10 @@ class TaskReviewingView(generics.ListAPIView):
     def get_queryset(self):
         user = UserProfile.objects.get(email = self.request.user.username)
         return Task.objects.filter(reviewer = user)
+
+
+class TaskDetailView(generics.UpdateAPIView, generics.DestroyAPIView):
+    queryset = Task.objects.all()
+    serializer_class = TaskDetailSerializer
+
+    http_method_names = ["patch", "delete"]

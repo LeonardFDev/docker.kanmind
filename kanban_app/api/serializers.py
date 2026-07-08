@@ -108,3 +108,8 @@ class TaskListSerializer(serializers.ModelSerializer):
     
     def get_comments_count(self, obj):
         return obj.comments.count()
+
+class TaskDetailSerializer(TaskListSerializer, serializers.ModelSerializer):
+    class Meta:
+        model = Task
+        fields = ["id", "title", "description", "status", "priority", "assignee_id", "assignee", "reviewer_id", "reviewer", "due_date"]
