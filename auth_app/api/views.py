@@ -6,7 +6,6 @@ from rest_framework.permissions import AllowAny
 from rest_framework.authtoken.views import ObtainAuthToken
 from rest_framework.authtoken.models import Token
 
-
 from .serializers import UserSerializer
 from auth_app.models import UserProfile
 
