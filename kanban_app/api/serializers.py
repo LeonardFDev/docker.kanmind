@@ -123,6 +123,23 @@ class TaskListSerializer(serializers.ModelSerializer):
     
     def get_comments_count(self, obj):
         return obj.comments.count()
+    
+    def validate_assignee_id(self, assignee):
+        board = Board.objects.get(id = self.initial_data["board"])
+        board_members_ids = list(board.members.values_list("id", flat=True))
+
+        if assignee.id not in board_members_ids:
+            raise serializers.ValidationError("Only board members can be passed as assignee.")
+        return assignee
+    
+    def validate_reviewer_id(self, reviewer):
+        board = Board.objects.get(id = self.initial_data["board"])
+        board_members_ids = list(board.members.values_list("id", flat=True))
+
+        if reviewer.id not in board_members_ids:
+            raise serializers.ValidationError("Only board members can be passed as reviewers.")
+        return reviewer
+
 
 class TaskDetailSerializer(TaskListSerializer, serializers.ModelSerializer):
     class Meta:
