@@ -1,3 +1,4 @@
+from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -30,13 +31,14 @@ class LoginView(ObtainAuthToken):
 
         elif request.data.get('username'):
             request.data["email"] = request.data.get('username')
-        user_profile = UserProfile.objects.get(email = request.data.get("email"))
             
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
 
         user = serializer.validated_data["user"]
         token, created = Token.objects.get_or_create(user=user)
+
+        user_profile = get_object_or_404(UserProfile, email = request.data.get("email"))
         
         return Response({
             "token": token.key,
