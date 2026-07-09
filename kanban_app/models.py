@@ -13,24 +13,22 @@ class Board(models.Model):
 
 
 class Task(models.Model):
-    STATUS_CHOICES = [
-        ("to-do", "to-do"),
-        ("in-progress", "in-progress"),
-        ("review", "review"),
-        ("done", "done"),
-    ]
-
-    PRIORITY_CHOICES = [
-        ("low", "low"),
-        ("medium", "medium"),
-        ("high", "high"),
-    ]
+    class Status(models.TextChoices):
+        TO_DO = "to-do", "To do"
+        IN_PROGRESS = "in-progress", "In Progress"
+        REVIEW = "review", "Review"
+        DONE = "done", "Done"
+    
+    class Priority(models.TextChoices):
+        LOW = "low", "Low"
+        MEDIUM = "medium", "Medium"
+        HIGH = "high", "High"
 
     board = models.ForeignKey(Board, on_delete=models.CASCADE, related_name="tasks")
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True, default="No description")
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="to-do")
-    priority = models.CharField(max_length=20, choices=PRIORITY_CHOICES, default="medium")
+    status = models.CharField(max_length=20, choices=Status.choices, default="to-do")
+    priority = models.CharField(max_length=20, choices=Priority.choices, default="medium")
     assignee = models.ForeignKey(UserProfile, on_delete=models.SET_NULL, null=True, related_name="assignee_tasks")
     reviewer = models.ForeignKey(UserProfile, on_delete=models.SET_NULL, null=True, related_name="reviewer_tasks")
     due_date = models.DateField()
