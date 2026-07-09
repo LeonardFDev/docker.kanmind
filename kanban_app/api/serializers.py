@@ -4,6 +4,20 @@ from kanban_app.models import Board, Task, Comment
 from auth_app.models import UserProfile
 
 
+class CustomChoiceField(serializers.ChoiceField):
+    default_error_messages = {
+        "invalid_choice": (
+            "Invalid value: '{input}'. Allowed values: {choices}"
+        )
+    }
+
+    def fail(self, key, **kwargs):
+        if key == "invalid_choice":
+            kwargs["choices"] = ", ".join(f"'{choice}'" for choice in self.choices.keys())
+
+        super().fail(key, **kwargs)
+
+
 class EmailCheckSerializer(serializers.Serializer):
     email = serializers.EmailField()
 
@@ -30,13 +44,6 @@ class BoardSerializer(serializers.ModelSerializer):
         model = Board
         fields = ["id", "title", "members", "member_count", "ticket_count", "tasks_to_do_count", "tasks_high_prio_count", "owner_id"]
         read_only_fields = ["owner"]
-
-    def validate_members(self, members):
-        owner = UserProfile.objects.get(email = self.context["request"].user.username)
-
-        if owner in members:
-            raise serializers.ValidationError("You may not add yourself to the members.")
-        return members
 
     def get_member_count(self, obj):
         return obj.members.count()
@@ -85,6 +92,14 @@ class BoardDetailPatchSerializer(BoardSerializer, serializers.ModelSerializer):
 
 
 class TaskListSerializer(serializers.ModelSerializer):
+    status = CustomChoiceField(
+        choices=Task.Status.choices
+    )
+
+    priority = CustomChoiceField(
+        choices=Task.Priority.choices
+    )
+
     assignee = UserProfileSerializer(read_only = True)
     reviewer = UserProfileSerializer(read_only = True)
 
