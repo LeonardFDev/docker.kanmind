@@ -56,6 +56,17 @@ class BoardSerializer(serializers.ModelSerializer):
     
     def get_tasks_high_prio_count(self, obj):
         return obj.tasks.filter(priority="high").count()
+    
+    def to_representation(self, instance):
+        members_ids = list(instance.members.values_list("id", flat=True))
+        data = super().to_representation(instance)
+
+        if instance.owner_id not in members_ids:
+            data["info"] = "You have not added yourself as an owner to the members. However, they can still make up for this later."
+        else:
+            data.pop("info", None)
+
+        return data
 
 
 class BoardDetailSerializer(BoardSerializer, serializers.ModelSerializer):
