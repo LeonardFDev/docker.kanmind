@@ -2,9 +2,8 @@ from django.shortcuts import get_object_or_404
 from rest_framework import generics
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.exceptions import ValidationError
-# from rest_framework.permissions import IsAuthenticatedOrReadOnly, IsAuthenticated
-
+from django.db.models import Q
+# from rest_framework.permissions import 
 
 from kanban_app.models import Board, Task, Comment
 from .serializers import BoardSerializer, BoardDetailSerializer,\
@@ -15,8 +14,15 @@ from auth_app.models import UserProfile
 
 
 class BoardListView(generics.ListCreateAPIView):
-    queryset = Board.objects.all()
     serializer_class = BoardSerializer
+
+    def get_queryset(self):
+        email = self.request.user.username
+        user = get_object_or_404(UserProfile, email = email)
+
+        owner_or_member_filter = Q(owner= user.id) | Q(members__id = user.id)
+
+        return Board.objects.filter(owner_or_member_filter).distinct()
     
     def perform_create(self, serializer):
         email = self.request.user.username
