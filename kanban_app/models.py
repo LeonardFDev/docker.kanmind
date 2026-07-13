@@ -29,9 +29,10 @@ class Task(models.Model):
     description = models.TextField(blank=True, default="No description")
     status = models.CharField(max_length=20, choices=Status.choices, default="to-do")
     priority = models.CharField(max_length=20, choices=Priority.choices, default="medium")
-    assignee = models.ForeignKey(UserProfile, on_delete=models.SET_NULL, null=True, related_name="assignee_tasks")
-    reviewer = models.ForeignKey(UserProfile, on_delete=models.SET_NULL, null=True, related_name="reviewer_tasks")
+    assignee = models.ForeignKey(UserProfile, on_delete=models.SET_NULL, null=True, blank=True, related_name="assignee_tasks")
+    reviewer = models.ForeignKey(UserProfile, on_delete=models.SET_NULL, null=True, blank=True, related_name="reviewer_tasks")
     due_date = models.DateField()
+    taks_creator = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name="tasks")
 
 
 class Comment(models.Model):
@@ -39,6 +40,9 @@ class Comment(models.Model):
     author = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name="comments")
     created_at = models.DateTimeField(default=timezone.now)
     content = models.TextField()
+
+    class Meta:
+        ordering = ["created_at"]
 
 
 @receiver(pre_delete, sender=UserProfile)

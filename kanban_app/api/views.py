@@ -1,16 +1,17 @@
 from django.shortcuts import get_object_or_404
+from django.db.models import Q
 from rest_framework import generics
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from django.db.models import Q
-# from rest_framework.permissions import 
+from rest_framework.exceptions import NotFound, PermissionDenied
 
-from kanban_app.models import Board, Task, Comment
-from .serializers import BoardSerializer, BoardDetailSerializer,\
-BoardDetailPatchSerializer, UserProfileSerializer, EmailCheckSerializer,\
-TaskListSerializer, TaskDetailSerializer, CommentListSerializer
 from auth_app.models import UserProfile
-# from .permissions import 
+from kanban_app.models import Board, Task, Comment
+from .permissions import IsOwnerOrMemberBoard, IsOwnerOrMemberTask,\
+    IsCommentCreator
+from .serializers import BoardSerializer, BoardDetailSerializer,\
+    BoardDetailPatchSerializer, UserProfileSerializer, EmailCheckSerializer,\
+        TaskListSerializer, TaskDetailSerializer, CommentListSerializer
 
 
 class BoardListView(generics.ListCreateAPIView):
@@ -34,6 +35,7 @@ class BoardListView(generics.ListCreateAPIView):
 class BoardDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Board.objects.all()
     http_method_names = ["get", "patch", "delete"]
+    permission_classes = [IsOwnerOrMemberBoard]
 
     def get_serializer_class(self):
         if self.request.method == "PATCH":
@@ -47,7 +49,11 @@ class EmailCheckView(APIView):
         serializer.is_valid(raise_exception=True)
 
         email = email=serializer.validated_data["email"]
-        user = get_object_or_404(UserProfile, email__iexact = email)
+        try:
+            user = UserProfile.objects.get(email__iexact = email)
+        except UserProfile.DoesNotExist:
+            raise NotFound("Email not found. The email does not exist.")
+        
 
         return Response(UserProfileSerializer(user).data)
 
@@ -55,6 +61,12 @@ class EmailCheckView(APIView):
 class TaskCreateView(generics.CreateAPIView):
     queryset = Task.objects.all()
     serializer_class = TaskListSerializer
+
+    def perform_create(self, serializer):
+        email = self.request.user.username
+        taks_creator = get_object_or_404(UserProfile, email = email)
+
+        serializer.save(taks_creator = taks_creator)
 
 
 class TaskAssignedView(generics.ListAPIView):
@@ -80,6 +92,7 @@ class TaskReviewingView(generics.ListAPIView):
 class TaskDetailView(generics.UpdateAPIView, generics.DestroyAPIView):
     queryset = Task.objects.all()
     serializer_class = TaskDetailSerializer
+    permission_classes = [IsOwnerOrMemberTask]
 
     http_method_names = ["patch", "delete"]
 
@@ -91,6 +104,13 @@ class CommentOfTasktListView(generics.ListCreateAPIView):
         task_id = self.kwargs.get("task_id")
         task = get_object_or_404(Task, id = task_id)
 
+        email = self.request.user.username
+        user = get_object_or_404(UserProfile, email = email)
+        is_member = task.board.members.filter(id = user.id).exists()
+
+        if not is_member:
+            raise PermissionDenied("Only board members are allowed to get the comments in this task.")
+
         return task.comments.all()
     
     def perform_create(self, serializer):
@@ -100,9 +120,29 @@ class CommentOfTasktListView(generics.ListCreateAPIView):
         email = self.request.user.username
         author = get_object_or_404(UserProfile, email = email)
 
+        user = get_object_or_404(UserProfile, email = email)
+        is_member = task.board.members.filter(id = user.id).exists()
+
+        if not is_member:
+            raise PermissionDenied("Only board members are allowed to add a comment in this task.")
+
         serializer.save(task = task, author = author)
 
 class CommentOfTasktDetailView(generics.DestroyAPIView):
-    queryset = Comment.objects.all()
+    # queryset = Comment.objects.all()
+    permission_classes = [IsCommentCreator]
+
+    def get_queryset(self):
+        task_id = self.kwargs.get("task_id")
+        task = get_object_or_404(Task, id = task_id)
+
+        email = self.request.user.username
+        user = get_object_or_404(UserProfile, email = email)
+        is_member = task.board.members.filter(id = user.id).exists()
+
+        if not is_member:
+            raise PermissionDenied("Only board members are allowed to get the comments in this task.")
+
+        return task.comments.all()
 
 
