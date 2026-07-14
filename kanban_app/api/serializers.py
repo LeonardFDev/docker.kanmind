@@ -39,6 +39,47 @@ class UserProfileSerializer(serializers.ModelSerializer):
         read_only_fields = ["id"]
 
 
+class TaskSerializer(serializers.ModelSerializer):
+    board = CustomPrimaryKeyRelatedField(
+        queryset=Board.objects.all()
+    )
+    
+    status = CustomChoiceField(
+        choices=Task.Status.choices
+    )
+
+    priority = CustomChoiceField(
+        choices=Task.Priority.choices
+    )
+
+    assignee = UserProfileSerializer(read_only = True)
+    reviewer = UserProfileSerializer(read_only = True)
+
+    assignee_id = serializers.PrimaryKeyRelatedField(
+        queryset = UserProfile.objects.all(),
+        required = False,
+        write_only = True,
+        source = "assignee"
+    )
+
+    reviewer_id = serializers.PrimaryKeyRelatedField(
+        queryset = UserProfile.objects.all(),
+        required = False,
+        write_only = True,
+        source = "reviewer"
+    )
+
+    comments_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Task
+        fields = ["id", "board", "title", "description", "status", "priority", "assignee_id", "assignee", "reviewer_id", "reviewer", "due_date", "comments_count"]
+        read_only_fields = ["id", "taks_creator"]
+    
+    def get_comments_count(self, obj):
+        return obj.comments.count()
+
+
 class BoardSerializer(serializers.ModelSerializer):
     members = serializers.PrimaryKeyRelatedField(
         queryset=UserProfile.objects.all(),
@@ -85,11 +126,17 @@ class BoardDetailSerializer(BoardSerializer, serializers.ModelSerializer):
         many=True,
         read_only=True,
     )
+
+    tasks = TaskSerializer(
+        many=True,
+        read_only=True,
+    )
     
     class Meta:
         model = Board
-        fields = ["id", "title", "members", "member_count", "ticket_count", "tasks_to_do_count", "tasks_high_prio_count", "owner_id"]
+        fields = ["id", "title", "owner_id", "members", "tasks"]
         read_only_fields = ["owner", "id"]
+    
 
 
 class BoardDetailPatchSerializer(BoardSerializer, serializers.ModelSerializer):
@@ -111,49 +158,15 @@ class BoardDetailPatchSerializer(BoardSerializer, serializers.ModelSerializer):
 
     class Meta:
         model = Board
-        fields = ["id", "title", "members", "members_data", "owner", "owner_data"]
+        fields = ["id", "title", "owner", "owner_data", "members", "members_data"]
         read_only_fields = ["owner", "id"]
 
 
-class TaskListSerializer(serializers.ModelSerializer):
-    board = CustomPrimaryKeyRelatedField(
-        queryset=Board.objects.all()
-    )
-    
-    status = CustomChoiceField(
-        choices=Task.Status.choices
-    )
-
-    priority = CustomChoiceField(
-        choices=Task.Priority.choices
-    )
-
-    assignee = UserProfileSerializer(read_only = True)
-    reviewer = UserProfileSerializer(read_only = True)
-
-    assignee_id = serializers.PrimaryKeyRelatedField(
-        queryset = UserProfile.objects.all(),
-        required = False,
-        write_only = True,
-        source = "assignee"
-    )
-
-    reviewer_id = serializers.PrimaryKeyRelatedField(
-        queryset = UserProfile.objects.all(),
-        required = False,
-        write_only = True,
-        source = "reviewer"
-    )
-
-    comments_count = serializers.SerializerMethodField()
-
+class TaskListSerializer(TaskSerializer, serializers.ModelSerializer):
     class Meta:
         model = Task
         fields = ["id", "board", "title", "description", "status", "priority", "assignee_id", "assignee", "reviewer_id", "reviewer", "due_date", "comments_count"]
         read_only_fields = ["id", "taks_creator"]
-    
-    def get_comments_count(self, obj):
-        return obj.comments.count()
     
     def validate_board(self, board):
         user = self.context["request"].user
