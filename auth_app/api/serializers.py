@@ -1,10 +1,12 @@
+from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
+from django.shortcuts import get_object_or_404
 from rest_framework import serializers
 from rest_framework.authtoken.models import Token
 
 from auth_app.models import UserProfile
 
-class UserSerializer(serializers.ModelSerializer):
+class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
     repeated_password = serializers.CharField(write_only=True)
     email = serializers.EmailField()
@@ -45,7 +47,28 @@ class UserSerializer(serializers.ModelSerializer):
             "token": token.key,
             "fullname": validated_data["fullname"],
             "email": validated_data["email"],
-            "user": user.pk
+            "user_id": user.id
         }
+
+        return data
+    
+class LoginSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    password = serializers.CharField(write_only=True)
+
+    def validate(self, data):
+        user = authenticate(
+            username=data["email"],
+            password=data["password"],
+        )
+
+        if user is None:
+            raise serializers.ValidationError("Invalid username or password.")
+
+        user_profile = get_object_or_404(UserProfile, email = data["email"])
+
+        data["user"] = user
+        data["fullname"] = user_profile.fullname
+        data["user_id"] = user_profile.user.id
 
         return data
