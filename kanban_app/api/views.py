@@ -5,12 +5,12 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.exceptions import NotFound, PermissionDenied
 
-from auth_app.models import UserProfile
+from auth_app.models import KanMindUser
 from kanban_app.models import Board, Task, Comment
 from .permissions import IsOwnerOrMemberBoard, IsOwnerOrMemberTask,\
     IsCommentCreator
 from .serializers import BoardSerializer, BoardDetailSerializer,\
-    BoardDetailPatchSerializer, UserProfileSerializer, EmailCheckSerializer,\
+    BoardDetailPatchSerializer, KanMindUserSerializer, EmailCheckSerializer,\
         TaskListSerializer, TaskDetailSerializer, CommentListSerializer
 
 
@@ -19,7 +19,7 @@ class BoardListView(generics.ListCreateAPIView):
 
     def get_queryset(self):
         email = self.request.user.username
-        user = get_object_or_404(UserProfile, email = email)
+        user = get_object_or_404(KanMindUser, email = email)
 
         owner_or_member_filter = Q(owner= user.id) | Q(members__id = user.id)
 
@@ -27,7 +27,7 @@ class BoardListView(generics.ListCreateAPIView):
     
     def perform_create(self, serializer):
         email = self.request.user.username
-        owner = get_object_or_404(UserProfile, email = email)
+        owner = get_object_or_404(KanMindUser, email = email)
 
         serializer.save(owner = owner)
 
@@ -50,12 +50,12 @@ class EmailCheckView(APIView):
 
         email = email=serializer.validated_data["email"]
         try:
-            user = UserProfile.objects.get(email__iexact = email)
-        except UserProfile.DoesNotExist:
+            user = KanMindUser.objects.get(email__iexact = email)
+        except KanMindUser.DoesNotExist:
             raise NotFound("Email not found. The email does not exist.")
         
 
-        return Response(UserProfileSerializer(user).data)
+        return Response(KanMindUserSerializer(user).data)
 
 
 class TaskCreateView(generics.CreateAPIView):
@@ -64,7 +64,7 @@ class TaskCreateView(generics.CreateAPIView):
 
     def perform_create(self, serializer):
         email = self.request.user.username
-        taks_creator = get_object_or_404(UserProfile, email = email)
+        taks_creator = get_object_or_404(KanMindUser, email = email)
 
         serializer.save(taks_creator = taks_creator)
 
@@ -74,7 +74,7 @@ class TaskAssignedView(generics.ListAPIView):
 
     def get_queryset(self):
         email = self.request.user.username
-        user = get_object_or_404(UserProfile, email = email)
+        user = get_object_or_404(KanMindUser, email = email)
 
         return Task.objects.filter(assignee = user)
 
@@ -84,7 +84,7 @@ class TaskReviewingView(generics.ListAPIView):
 
     def get_queryset(self):
         email = self.request.user.username
-        user = get_object_or_404(UserProfile, email = email)
+        user = get_object_or_404(KanMindUser, email = email)
 
         return Task.objects.filter(reviewer = user)
 
@@ -105,7 +105,7 @@ class CommentOfTasktListView(generics.ListCreateAPIView):
         task = get_object_or_404(Task, id = task_id)
 
         email = self.request.user.username
-        user = get_object_or_404(UserProfile, email = email)
+        user = get_object_or_404(KanMindUser, email = email)
         is_member = task.board.members.filter(id = user.id).exists()
 
         if not is_member:
@@ -118,9 +118,9 @@ class CommentOfTasktListView(generics.ListCreateAPIView):
         task = get_object_or_404(Task, id = task_id)
 
         email = self.request.user.username
-        author = get_object_or_404(UserProfile, email = email)
+        author = get_object_or_404(KanMindUser, email = email)
 
-        user = get_object_or_404(UserProfile, email = email)
+        user = get_object_or_404(KanMindUser, email = email)
         is_member = task.board.members.filter(id = user.id).exists()
 
         if not is_member:
@@ -137,7 +137,7 @@ class CommentOfTasktDetailView(generics.DestroyAPIView):
         task = get_object_or_404(Task, id = task_id)
 
         email = self.request.user.username
-        user = get_object_or_404(UserProfile, email = email)
+        user = get_object_or_404(KanMindUser, email = email)
         is_member = task.board.members.filter(id = user.id).exists()
 
         if not is_member:

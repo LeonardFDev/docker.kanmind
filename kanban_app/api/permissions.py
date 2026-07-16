@@ -1,7 +1,7 @@
 from django.shortcuts import get_object_or_404
 from rest_framework.permissions import BasePermission
 
-from auth_app.models import UserProfile
+from auth_app.models import KanMindUser
 
 
 class IsOwnerOrMemberBoard(BasePermission):
@@ -21,14 +21,14 @@ class IsOwnerOrMemberBoard(BasePermission):
     
     def checkOwner(self, request, board):
         email = request.user.username
-        user = get_object_or_404(UserProfile, email = email)
+        user = get_object_or_404(KanMindUser, email = email)
         is_owner = board.owner == user
 
         return is_owner
     
     def checkMembers(self, request, board):
         email = request.user.username
-        user = get_object_or_404(UserProfile, email = email)
+        user = get_object_or_404(KanMindUser, email = email)
         is_member = board.members.filter(id = user.id).exists()
 
         return is_member
@@ -50,14 +50,14 @@ class IsOwnerOrMemberTask(BasePermission):
     
     def checkOwner(self, request, task):
         email = request.user.username
-        user = get_object_or_404(UserProfile, email = email)
+        user = get_object_or_404(KanMindUser, email = email)
         is_owner = task.board.owner == user
 
         return is_owner
     
     def checkMembers(self, request, task):
         email = request.user.username
-        user = get_object_or_404(UserProfile, email = email)
+        user = get_object_or_404(KanMindUser, email = email)
         is_member = task.board.members.filter(id = user.id).exists()
 
         return is_member
@@ -75,7 +75,7 @@ class IsCommentCreator(BasePermission):
     
     def checkCommentCreator(self, request, comment):
         email = request.user.username
-        user = get_object_or_404(UserProfile, email = email)
+        user = get_object_or_404(KanMindUser, email = email)
         is_comment_creator = comment.author == user
 
         return is_comment_creator

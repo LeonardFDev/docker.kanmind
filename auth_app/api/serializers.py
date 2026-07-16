@@ -4,7 +4,7 @@ from django.shortcuts import get_object_or_404
 from rest_framework import serializers
 from rest_framework.authtoken.models import Token
 
-from auth_app.models import UserProfile
+from auth_app.models import KanMindUser
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
@@ -13,11 +13,11 @@ class RegisterSerializer(serializers.ModelSerializer):
     fullname = serializers.CharField()
 
     class Meta:
-        model = UserProfile
+        model = KanMindUser
         fields = ["fullname","email", "password", "repeated_password"]
 
     def validate_email(self, value):
-        if UserProfile.objects.filter(email=value).exists():
+        if KanMindUser.objects.filter(email=value).exists():
             raise serializers.ValidationError("email already exists")
         return value
 
@@ -37,7 +37,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 
         token = Token.objects.create(user=user)
 
-        UserProfile.objects.create(
+        KanMindUser.objects.create(
             user = user,
             fullname = validated_data["fullname"],
             email = validated_data["email"],
@@ -65,7 +65,7 @@ class LoginSerializer(serializers.Serializer):
         if user is None:
             raise serializers.ValidationError("Invalid username or password.")
 
-        user_profile = get_object_or_404(UserProfile, email = data["email"])
+        user_profile = get_object_or_404(KanMindUser, email = data["email"])
 
         data["user"] = user
         data["fullname"] = user_profile.fullname

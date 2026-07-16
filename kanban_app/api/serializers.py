@@ -3,7 +3,7 @@ from rest_framework.relations import PrimaryKeyRelatedField
 from rest_framework.exceptions import PermissionDenied, NotFound
 
 from kanban_app.models import Board, Task, Comment
-from auth_app.models import UserProfile
+from auth_app.models import KanMindUser
 
 
 class CustomChoiceField(serializers.ChoiceField):
@@ -32,9 +32,9 @@ class EmailCheckSerializer(serializers.Serializer):
     email = serializers.EmailField()
 
 
-class UserProfileSerializer(serializers.ModelSerializer):
+class KanMindUserSerializer(serializers.ModelSerializer):
     class Meta:
-        model = UserProfile
+        model = KanMindUser
         fields = ["id", "email", "fullname"]
         read_only_fields = ["id"]
 
@@ -52,18 +52,18 @@ class TaskSerializer(serializers.ModelSerializer):
         choices=Task.Priority.choices
     )
 
-    assignee = UserProfileSerializer(read_only = True)
-    reviewer = UserProfileSerializer(read_only = True)
+    assignee = KanMindUserSerializer(read_only = True)
+    reviewer = KanMindUserSerializer(read_only = True)
 
     assignee_id = serializers.PrimaryKeyRelatedField(
-        queryset = UserProfile.objects.all(),
+        queryset = KanMindUser.objects.all(),
         required = False,
         write_only = True,
         source = "assignee"
     )
 
     reviewer_id = serializers.PrimaryKeyRelatedField(
-        queryset = UserProfile.objects.all(),
+        queryset = KanMindUser.objects.all(),
         required = False,
         write_only = True,
         source = "reviewer"
@@ -82,7 +82,7 @@ class TaskSerializer(serializers.ModelSerializer):
 
 class BoardSerializer(serializers.ModelSerializer):
     members = serializers.PrimaryKeyRelatedField(
-        queryset=UserProfile.objects.all(),
+        queryset=KanMindUser.objects.all(),
         many=True,
         write_only=True,
     )
@@ -122,7 +122,7 @@ class BoardSerializer(serializers.ModelSerializer):
 
 
 class BoardDetailSerializer(BoardSerializer, serializers.ModelSerializer):
-    members = UserProfileSerializer(
+    members = KanMindUserSerializer(
         many=True,
         read_only=True,
     )
@@ -145,12 +145,12 @@ class BoardDetailPatchSerializer(BoardSerializer, serializers.ModelSerializer):
         write_only=True,
     )
 
-    owner_data = UserProfileSerializer(
+    owner_data = KanMindUserSerializer(
         read_only = True,
         source = "owner"
     )
 
-    members_data = UserProfileSerializer(
+    members_data = KanMindUserSerializer(
         many=True,
         read_only=True,
         source = "members"
