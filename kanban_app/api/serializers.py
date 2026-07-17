@@ -58,6 +58,7 @@ class TaskSerializer(serializers.ModelSerializer):
     assignee_id = serializers.PrimaryKeyRelatedField(
         queryset = KanMindUser.objects.all(),
         required = False,
+        allow_null= True,
         write_only = True,
         source = "assignee"
     )
@@ -65,6 +66,7 @@ class TaskSerializer(serializers.ModelSerializer):
     reviewer_id = serializers.PrimaryKeyRelatedField(
         queryset = KanMindUser.objects.all(),
         required = False,
+        allow_null= True,
         write_only = True,
         source = "reviewer"
     )
@@ -170,7 +172,9 @@ class TaskListSerializer(TaskSerializer, serializers.ModelSerializer):
         board = self.find_out_board()
         board_members_ids = list(board.members.values_list("id", flat=True))
 
-        if assignee.id not in board_members_ids:
+        if assignee is None:
+            return None
+        elif assignee.id not in board_members_ids:
             raise serializers.ValidationError("Only board members can be passed as assignee.")
         return assignee
     
@@ -178,7 +182,9 @@ class TaskListSerializer(TaskSerializer, serializers.ModelSerializer):
         board = self.find_out_board()
         board_members_ids = list(board.members.values_list("id", flat=True))
 
-        if reviewer.id not in board_members_ids:
+        if reviewer is None:
+            return None
+        elif reviewer.id not in board_members_ids:
             raise serializers.ValidationError("Only board members can be passed as reviewers.")
         return reviewer
     
