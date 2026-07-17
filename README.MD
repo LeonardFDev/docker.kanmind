@@ -1,6 +1,6 @@
 # KanMind
 
-[🇩🇪 Deutsche Version](README_DE.md)
+[🇩🇪 Deutsche Version](README_DE.MD)
 
 ## Description
 
@@ -234,24 +234,24 @@ Authorization: Token [USER_TOKEN]
 
 The application provides the following API endpoints:
 
-| No. | Method   | Endpoint                            | Name                   | Description                                                          |
-| --- | -------- | ----------------------------------- | ---------------------- | -------------------------------------------------------------------- |
-| 1   | POST     | api/registration/                   | registration           | Register User                                                        |
-| 2   | POST     | api/login/                          | login                  | Log in user                                                          |
-| 3   | GET      | api/boards/                         | board-list             | Retrieves all boards                                                 |
-| 4   | POST     | api/boards/                         | board-list             | Creates a new board                                                  |
-| 5   | GET      | api/boards/<pk>/                    | board-detail           | Returns the data of a single board                                   | 
-| 6   | PATCH    | api/boards/<pk>/                    | board-detail           | Updates an existing board                                            |
-| 7   | DELETE   | api/boards/<pk>/                    | board-detail           | Deletes a board                                                      |
-| 8   | GET      | api/email-check/                    | email-check            | Outputs the user with the email                                      |
-| 9   | GET      | api/tasks/assigned-to-me/           | tasks-assigned-list    | Retrieves all boards for which the user is entered as an assignee    |
-| 10  | GET      | api/tasks/reviewing/                | tasks-reviewing-list   | Retrieves all boards for which the user is entered as a reviewer     |
-| 11  | POST     | api/tasks/                          | task-list              | Creates a new task                                                   |
-| 12  | PATCH    | api/tasks/<pk>/                     | task-detail            | Updates an existing task                                             |
-| 13  | DELETE   | api/tasks/<pk>/                     | task-detail            | Deletes a task                                                       |
-| 14  | GET      | api/tasks/<task_id>/comments/       | task-comment-list      | Retrieves all comments                                               |
-| 15  | POST     | api/tasks/<task_id>/comments/       | task-comment-list      | Creates a new comment                                                |
-| 16  | DELETE   | api/tasks/<task_id>/comments/<pk>/  | task-comment-detail    | Deletes a comment                                                    |
+| No. | Method   | Endpoint                              | Name                   | Description                                                          |
+| --- | -------- | ------------------------------------- | ---------------------- | -------------------------------------------------------------------- |
+| 1   | POST     | `api/registration/`                   | registration           | Register User                                                        |
+| 2   | POST     | `api/login/`                          | login                  | Log in user                                                          |
+| 3   | GET      | `api/boards/`                         | board-list             | Retrieves all boards                                                 |
+| 4   | POST     | `api/boards/`                         | board-list             | Creates a new board                                                  |
+| 5   | GET      | `api/boards/<pk>/`                    | board-detail           | Returns the data of a single board                                   | 
+| 6   | PATCH    | `api/boards/<pk>/`                    | board-detail           | Updates an existing board                                            |
+| 7   | DELETE   | `api/boards/<pk>/`                    | board-detail           | Deletes a board                                                      |
+| 8   | GET      | `api/email-check/`                    | email-check            | Outputs the user with the email                                      |
+| 9   | GET      | `api/tasks/assigned-to-me/`           | tasks-assigned-list    | Retrieves all boards for which the user is entered as an assignee    |
+| 10  | GET      | `api/tasks/reviewing/`                | tasks-reviewing-list   | Retrieves all boards for which the user is entered as a reviewer     |
+| 11  | POST     | `api/tasks/`                          | task-list              | Creates a new task                                                   |
+| 12  | PATCH    | `api/tasks/<pk>/`                     | task-detail            | Updates an existing task                                             |
+| 13  | DELETE   | `api/tasks/<pk>/`                     | task-detail            | Deletes a task                                                       |
+| 14  | GET      | `api/tasks/<task_id>/comments/`       | task-comment-list      | Retrieves all comments                                               |
+| 15  | POST     | `api/tasks/<task_id>/comments/`       | task-comment-list      | Creates a new comment                                                |
+| 16  | DELETE   | `api/tasks/<task_id>/comments/<pk>/`  | task-comment-detail    | Deletes a comment                                                    |
 
 ---
 

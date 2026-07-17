@@ -1,6 +1,6 @@
 # KanMind
 
-[🇬🇧 English version](README.md)
+[🇬🇧 English version](README.MD)
 
 ## Beschreibung
 
@@ -232,24 +232,24 @@ Authorization: Token [USER_TOKEN]
 
 Die Anwendung stellt folgende API-Endpunkte bereit:
 
-| Nr. | Methode  | Endpunkt                            | Name                   | Beschreibung                                                                            |
-| --- | -------- | ----------------------------------- | ---------------------- | --------------------------------------------------------------------------------------- |
-| 1   | POST     | api/registration/                   | registration           | User registrieren                                                                       |
-| 2   | POST     | api/login/                          | login                  | User einloggen                                                                          |
-| 3   | GET      | api/boards/                         | board-list             | Ruft alle Boards ab                                                                     |
-| 4   | POST     | api/boards/                         | board-list             | Erstellt ein neues Board                                                                |
-| 5   | GET      | api/boards/<pk>/                    | board-detail           | Gibt die Daten eines einzelnen Boards zurück                                            | 
-| 6   | PATCH    | api/boards/<pk>/                    | board-detail           | Aktualisiert einen bestehenden Board                                                    |
-| 7   | DELETE   | api/boards/<pk>/                    | board-detail           | Löscht einen Board                                                                      |
-| 8   | GET      | api/email-check/                    | email-check            | Gibt den User mit der E-Mail aus                                                        |
-| 9   | GET      | api/tasks/assigned-to-me/           | tasks-assigned-list    | Ruft alle Boards ab, für die der Benutzer als Bearbeiter (`assignee`) eingetragen ist   |
-| 10  | GET      | api/tasks/reviewing/                | tasks-reviewing-list   | Ruft alle Boards ab, für die der Benutzer als Prüfer (`reviewer`) eingetragen ist       |
-| 11  | POST     | api/tasks/                          | task-list              | Erstellt eine neue Task                                                                 |
-| 12  | PATCH    | api/tasks/<pk>/                     | task-detail            | Aktualisiert eine bestehende Task                                                       |
-| 13  | DELETE   | api/tasks/<pk>/                     | task-detail            | Löscht eine Task                                                                        |
-| 14  | GET      | api/tasks/<task_id>/comments/       | task-comment-list      | Ruft alle Kommentare ab                                                                 |
-| 15  | POST     | api/tasks/<task_id>/comments/       | task-comment-list      | Erstellt ein neuer Kommentar                                                            |
-| 16  | DELETE   | api/tasks/<task_id>/comments/<pk>/  | task-comment-detail    | Löscht ein Kommentar                                                                    |
+| Nr. | Methode  | Endpunkt                              | Name                   | Beschreibung                                                                            |
+| --- | -------- | ------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------- |
+| 1   | POST     | `api/registration/`                   | registration           | User registrieren                                                                       |
+| 2   | POST     | `api/login/`                          | login                  | User einloggen                                                                          |
+| 3   | GET      | `api/boards/`                         | board-list             | Ruft alle Boards ab                                                                     |
+| 4   | POST     | `api/boards/`                         | board-list             | Erstellt ein neues Board                                                                |
+| 5   | GET      | `api/boards/<pk>/`                    | board-detail           | Gibt die Daten eines einzelnen Boards zurück                                            | 
+| 6   | PATCH    | `api/boards/<pk>/`                    | board-detail           | Aktualisiert einen bestehenden Board                                                    |
+| 7   | DELETE   | `api/boards/<pk>/`                    | board-detail           | Löscht einen Board                                                                      |
+| 8   | GET      | `api/email-check/`                    | email-check            | Gibt den User mit der E-Mail aus                                                        |
+| 9   | GET      | `api/tasks/assigned-to-me/`           | tasks-assigned-list    | Ruft alle Boards ab, für die der Benutzer als Bearbeiter (`assignee`) eingetragen ist   |
+| 10  | GET      | `api/tasks/reviewing/`                | tasks-reviewing-list   | Ruft alle Boards ab, für die der Benutzer als Prüfer (`reviewer`) eingetragen ist       |
+| 11  | POST     | `api/tasks/`                          | task-list              | Erstellt eine neue Task                                                                 |
+| 12  | PATCH    | `api/tasks/<pk>/`                     | task-detail            | Aktualisiert eine bestehende Task                                                       |
+| 13  | DELETE   | `api/tasks/<pk>/`                     | task-detail            | Löscht eine Task                                                                        |
+| 14  | GET      | `api/tasks/<task_id>/comments/`       | task-comment-list      | Ruft alle Kommentare ab                                                                 |
+| 15  | POST     | `api/tasks/<task_id>/comments/`       | task-comment-list      | Erstellt ein neuer Kommentar                                                            |
+| 16  | DELETE   | `api/tasks/<task_id>/comments/<pk>/`  | task-comment-detail    | Löscht ein Kommentar                                                                    |
 
 ---
 
