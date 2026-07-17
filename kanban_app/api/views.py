@@ -6,7 +6,7 @@ from rest_framework.response import Response
 from rest_framework.exceptions import NotFound, PermissionDenied
 
 from auth_app.models import KanMindUser
-from kanban_app.models import Board, Task, Comment
+from kanban_app.models import Board, Task
 from .permissions import IsOwnerOrMemberBoard, IsOwnerOrMemberTask,\
     IsCommentCreator
 from .serializers import BoardSerializer, BoardDetailSerializer,\
@@ -28,8 +28,12 @@ class BoardListView(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         email = self.request.user.username
         owner = get_object_or_404(KanMindUser, email = email)
+        members = serializer.validated_data["members"]
 
-        serializer.save(owner = owner)
+        if owner not in members:
+            members.append(owner)
+
+        serializer.save(owner = owner, members = members)
 
 
 class BoardDetailView(generics.RetrieveUpdateDestroyAPIView):
@@ -128,8 +132,8 @@ class CommentOfTasktListView(generics.ListCreateAPIView):
 
         serializer.save(task = task, author = author)
 
+
 class CommentOfTasktDetailView(generics.DestroyAPIView):
-    # queryset = Comment.objects.all()
     permission_classes = [IsCommentCreator]
 
     def get_queryset(self):
@@ -144,5 +148,3 @@ class CommentOfTasktDetailView(generics.DestroyAPIView):
             raise PermissionDenied("Only board members are allowed to get the comments in this task.")
 
         return task.comments.all()
-
-
