@@ -163,7 +163,7 @@ class TaskListSerializer(TaskSerializer, serializers.ModelSerializer):
     def validate_board(self, board):
         user = self.context["request"].user
 
-        is_member = board.members.filter(id = user.id).exists()
+        is_member = board.members.filter(id = user.kanminduser.id).exists()
         if not is_member:
             raise PermissionDenied("Only board members are allowed to add a task.")
         return board
