@@ -2,6 +2,9 @@
 
 set -e
 
+DB_HOST="${DB_HOST:-db}"
+DB_PORT="${DB_PORT:-5432}"
+
 echo "Warte auf PostgreSQL auf $DB_HOST:$DB_PORT..."
 
 # -q für "quiet" (keine Ausgabe außer Fehlern)
@@ -15,8 +18,8 @@ echo "PostgreSQL ist bereit - fahre fort..."
 
 # Deine originalen Befehle (ohne wait_for_db)
 python manage.py collectstatic --noinput
-python manage.py makemigrations
-python manage.py migrate
+python manage.py makemigrations --noinput
+python manage.py migrate --noinput
 
 # Create a superuser using environment variables
 python manage.py shell <<EOF
@@ -48,4 +51,4 @@ else:
     print(f"Guest user '{guest_email}' already exists.")
 EOF
 
-exec gunicorn core.wsgi:application --bind 0.0.0.0:8000 --reload
+exec gunicorn core.wsgi:application --bind 0.0.0.0:${PORT:-8000}

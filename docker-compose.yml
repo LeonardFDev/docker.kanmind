@@ -1,14 +1,15 @@
 name: kanmind_backend
 services:
   db:
-    image: postgres:latest
+    image: postgres:16-alpine
     container_name: kanmind_database
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
-      - postgres_data:/var/lib/postgresql
+      - postgres_data:/var/lib/postgresql/data
 
   web:
     build:
@@ -16,10 +17,10 @@ services:
       dockerfile: backend.Dockerfile
     env_file: .env
     container_name: kanmind_backend
+    restart: unless-stopped
 
     volumes:
       - .:/app
-      - static:/app/static
     ports:
       - "8000:8000"
     environment:
@@ -30,4 +31,3 @@ services:
 
 volumes:
   postgres_data:
-  static:
