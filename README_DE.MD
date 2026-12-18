@@ -10,6 +10,9 @@ Das Projekt stellt eine auf Django basierende REST API bereit, die die Kommunika
 
 Die API wurde mit Django REST Framework umgesetzt und verwendet rest_framework.authentication.TokenAuthentication zur Authentifizierung geschützter Endpunkte.
 
+
+zur Website: [KanMind](https://leonard-fritzmann.developerakademie.net/kanmind/index.html)
+
 ---
 
 # Features
