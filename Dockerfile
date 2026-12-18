@@ -22,8 +22,8 @@ RUN pip install --no-cache-dir --upgrade pip && \
 COPY . .
 
 # Entrypoint ausführbar machen
-RUN chmod +x backend.entrypoint.sh
+RUN chmod +x entrypoint.sh
 
 EXPOSE 8000
 
-ENTRYPOINT [ "./backend.entrypoint.sh" ]
+ENTRYPOINT [ "/bin/sh", "/app/entrypoint.sh" ]
